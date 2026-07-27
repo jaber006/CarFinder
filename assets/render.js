@@ -67,6 +67,34 @@
     whyGrid.appendChild(card);
   });
 
+  // Co-founder profiles — content and photos from the firm's own Our Team page.
+  const teamGrid = $("team-grid");
+  if (teamGrid && COPY.team) {
+    if (COPY.mission && $("team-mission")) $("team-mission").textContent = COPY.mission;
+    COPY.team.forEach((m) => {
+      const card = document.createElement("article");
+      card.className = "team-card";
+      const img = document.createElement("img");
+      img.src = m.photo;
+      img.alt = m.name + " — " + m.role;
+      const body = document.createElement("div");
+      body.className = "team-body";
+      const h = document.createElement("h3");
+      h.textContent = m.name;
+      const role = document.createElement("span");
+      role.className = "team-role";
+      role.textContent = m.role;
+      const q = document.createElement("blockquote");
+      q.textContent = "“" + m.quote + "”";
+      const creds = document.createElement("p");
+      creds.className = "team-creds";
+      creds.textContent = m.credentials;
+      body.append(h, role, q, creds);
+      card.append(img, body);
+      teamGrid.appendChild(card);
+    });
+  }
+
   // No star graphics: the source reviews' ratings aren't verified, so the cards
   // carry only the (verbatim) words and the attribution.
   const testiGrid = $("testi-grid");

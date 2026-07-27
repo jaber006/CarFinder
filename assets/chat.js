@@ -28,7 +28,12 @@
 
   const header = el("div", "chat-header");
   const avatar = el("div", "chat-avatar");
-  avatar.textContent = "SLP";
+  avatar.textContent = "SLP"; // fallback if the monogram image can't load
+  const mono = el("img");
+  mono.alt = "";
+  mono.src = "https://cdn.jsdelivr.net/gh/jaber006/CarFinder@slp-leadgen-assets/assets/img/slp-monogram.png";
+  mono.addEventListener("error", () => mono.remove());
+  avatar.appendChild(mono);
   const headInfo = el("div", "chat-header-info");
   const headName = el("strong");
   headName.textContent = "SLP Assistant";
