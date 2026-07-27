@@ -48,6 +48,7 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: clip; /* no stray element may widen the mobile viewport */
 }
 
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.14; letter-spacing: -0.01em; }
@@ -86,6 +87,7 @@ a { color: var(--green-700); }
 .site-header .container { display: flex; align-items: center; justify-content: space-between; height: 100%; max-width: 1280px; }
 .logo { display: flex; align-items: center; text-decoration: none; }
 .logo img { height: 34px; width: auto; display: block; filter: invert(1); transition: filter 0.4s; }
+.logo .logo-mark { display: none; height: 36px; }
 .header-actions { display: flex; align-items: center; gap: 22px; }
 .header-phone { font-size: 15px; font-weight: 600; color: #fff; text-decoration: none; transition: color 0.4s; }
 .header-phone small { display: block; font-size: 10.5px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); text-align: right; transition: color 0.4s; }
@@ -450,13 +452,44 @@ a { color: var(--green-700); }
   .trust-item:nth-child(even) { border-right: none; }
 }
 @media (max-width: 640px) {
-  .section { padding: 76px 0; }
+  :root { --header-h: 64px; }
+  .container { padding: 0 20px; }
+  .section { padding: 72px 0; }
   .pa-grid { grid-template-columns: 1fr; }
-  .hero { min-height: 88vh; }
   .header-phone { display: none; }
-  .stats-grid { grid-template-columns: 1fr 1fr; }
-  .stat { padding: 6px 18px; }
-  .trust-item { padding: 18px 16px; font-size: 13px; }
+
+  /* Compact header: monogram instead of the full wordmark */
+  .logo .logo-full { display: none; }
+  .logo .logo-mark { display: block; }
+  .btn-sm { padding: 11px 18px; font-size: 13px; }
+
+  .hero { min-height: 88svh; }
+  .hero-inner { padding-top: calc(var(--header-h) + 44px); padding-bottom: 12px; }
+  .hero h1 { font-size: clamp(38px, 11vw, 48px); margin-bottom: 20px; }
+  .hero .sub { font-size: 16px; margin-bottom: 30px; }
+  .kicker { font-size: 11px; letter-spacing: 0.16em; }
+  .hero-ctas .btn { width: 100%; }
+  .trust-bar { margin-top: 34px; }
+  .trust-item { padding: 15px 14px; font-size: 12.5px; gap: 9px; }
+
+  .stats-band { padding: 60px 0; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 30px 0; }
+  .stat { padding: 4px 18px; }
+  .stat:nth-child(odd) { border-left: none; padding-left: 0; }
+  .stat .stat-num { font-size: 38px; }
+  .stat .stat-label { font-size: 10.5px; letter-spacing: 0.12em; }
+
+  .team-body { padding: 24px 22px; }
+  .testi-card { padding: 30px 24px 26px; }
+  .final-cta { padding: 96px 0; }
+
+  .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+  .footer-grid a { overflow-wrap: anywhere; }
+
+  /* Short-label launcher that always fits the screen */
+  .chat-launcher { padding: 15px 22px; font-size: 14px; max-width: calc(100vw - 40px); }
+  .chat-launcher span:not(.pulse) { display: none; }
+  .chat-launcher::after { content: "Chat with us — free clarity call"; }
 }
 
 /* ---------- Reduced motion ---------- */

@@ -29,6 +29,18 @@
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
     targets.forEach(function (t) { io.observe(t); });
+
+    // Anchor jumps and very fast scrolling can leap PAST a section before the
+    // observer sees it — anything now above the viewport must still reveal.
+    var sweep = function () {
+      targets.forEach(function (t) {
+        if (!t.classList.contains("in") && t.getBoundingClientRect().bottom < 0) {
+          t.classList.add("in");
+          io.unobserve(t);
+        }
+      });
+    };
+    window.addEventListener("scroll", sweep, { passive: true });
   }
 
   // Hero parallax — gentle, rAF-throttled, skipped for reduced motion.

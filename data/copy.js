@@ -1,11 +1,11 @@
 window.SLP_COPY = {
  "meta": {
   "title": "Lawyers in Liverpool NSW | Sydney Legal Partners",
-  "description": "Practical legal help for individuals and businesses in Liverpool & South West Sydney — debt recovery, disputes, wills, conveyancing. Book a free 15-minute clarity call."
+  "description": "Practical legal help for individuals and businesses Australia-wide — debt recovery, disputes, wills, conveyancing. Sydney based. Book a free 15-minute clarity call."
  },
  "hero": {
   "headline": "Owed money? In a dispute? Sorting out an estate?",
-  "subheadline": "Whatever legal problem has landed on your plate, Sydney Legal Partners gives you plain-English, practical help — for individuals and businesses across Liverpool and South West Sydney. Start with a free 15-minute clarity call and get clear on your options and next steps.",
+  "subheadline": "Whatever legal problem has landed on your plate, Sydney Legal Partners gives you plain-English, practical help — for individuals and businesses right across Australia, from our Sydney office. Start with a free 15-minute clarity call and get clear on your options and next steps.",
   "ctaPrimary": "Start the chat — book your free clarity call",
   "ctaSecondary": "Or call us on 02 8201 3513"
  },
@@ -86,7 +86,7 @@ window.SLP_COPY = {
   },
   {
    "title": "Client-first, for people and businesses",
-   "text": "From a single unpaid invoice to complex commercial matters, we act for individuals and businesses across Liverpool and South West Sydney with the same care."
+   "text": "From a single unpaid invoice to complex commercial matters, we act for individuals and businesses across Australia with the same care — most matters handled entirely by phone and email."
   }
  ],
  "testimonials": [
