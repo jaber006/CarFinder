@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLP Lead Dashboard (demo)</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/dash.css" />
+</head>
+<body class="dash">
+  <header class="dash-header">
+    <div class="container">
+      <div class="dash-title">Sydney Legal Partners<small>Lead dashboard — prototype demo</small></div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost" href="index.html">← Landing page</a>
+        <button class="btn btn-ghost" id="btn-sample">Load sample data</button>
+        <button class="btn btn-ghost" id="btn-export">Export CSV</button>
+        <button class="btn btn-ghost" id="btn-clear">Clear</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-main">
+    <div class="container">
+      <div class="stat-row" id="stat-row"></div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>Leads</h2>
+            <small id="lead-count"></small>
+          </div>
+          <div id="table-holder"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card">
+            <div class="card-head"><h2>Leads by practice area</h2></div>
+            <div class="chart" id="pa-chart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Pipeline bands</h2></div>
+            <div class="band-list" id="band-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Lead detail"></aside>
+
+  <script src="assets/dashboard.js"></script>
+</body>
+</html>
