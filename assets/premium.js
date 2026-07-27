@@ -1,21 +1,49 @@
-/* Premium presentation layer: header state, scroll reveals, subtle hero parallax.
+/* Premium presentation layer: header behaviour, scroll reveals, hero parallax,
+   masked headline lines, testimonial marquee, chat nudge.
    Pure enhancement — the page is fully functional without it. */
 
 (function () {
   "use strict";
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var isMobile = window.matchMedia("(max-width: 640px)").matches;
 
-  // Header: transparent over the dark hero, glass-white once scrolled.
+  /* ---------- Header: glass on scroll, hides going down, returns going up ---------- */
   var header = document.getElementById("site-header");
-  function headerState() {
-    if (window.scrollY > 40) header.classList.add("scrolled");
-    else header.classList.remove("scrolled");
+  var lastY = window.scrollY;
+  function onScrollHeader() {
+    var y = window.scrollY;
+    header.classList.toggle("scrolled", y > 40);
+    // Never hide near the top, while the chat is open, or when scrolling up.
+    var chatOpen = document.querySelector(".chat-panel.open");
+    if (y > 320 && y > lastY + 4 && !chatOpen) header.classList.add("hidden");
+    else if (y < lastY - 4 || y < 320) header.classList.remove("hidden");
+    lastY = y;
   }
-  headerState();
-  window.addEventListener("scroll", headerState, { passive: true });
+  onScrollHeader();
+  window.addEventListener("scroll", onScrollHeader, { passive: true });
 
-  // Scroll reveals.
+  /* ---------- Masked, line-by-line headline reveal ---------- */
+  // Splits the hero H1 into lines and italicises the closing question, which is
+  // the emotional hook ("Sorting out an estate?").
+  var h1 = document.getElementById("hero-headline");
+  if (h1 && h1.textContent.trim()) {
+    var parts = h1.textContent.split("?").map(function (s) { return s.trim(); }).filter(Boolean);
+    if (parts.length > 1) {
+      h1.textContent = "";
+      parts.forEach(function (p, i) {
+        var line = document.createElement("span");
+        line.className = "h1-line";
+        var inner = document.createElement("span");
+        inner.className = "h1-inner" + (i === parts.length - 1 ? " h1-accent" : "");
+        inner.textContent = p + "?";
+        line.appendChild(inner);
+        h1.appendChild(line);
+      });
+    }
+  }
+
+  /* ---------- Scroll reveals ---------- */
   var targets = document.querySelectorAll(".reveal, .reveal-stagger");
   if (reduced || !("IntersectionObserver" in window)) {
     targets.forEach(function (t) { t.classList.add("in"); });
@@ -43,7 +71,7 @@
     window.addEventListener("scroll", sweep, { passive: true });
   }
 
-  // Hero parallax — gentle, rAF-throttled, skipped for reduced motion.
+  /* ---------- Hero parallax ---------- */
   var bg = document.getElementById("hero-bg");
   if (bg && !reduced) {
     var ticking = false;
@@ -52,11 +80,59 @@
       ticking = true;
       requestAnimationFrame(function () {
         var y = window.scrollY;
-        if (y < window.innerHeight * 1.2) {
-          bg.style.transform = "translateY(" + y * 0.22 + "px)";
-        }
+        if (y < window.innerHeight * 1.2) bg.style.transform = "translateY(" + y * 0.22 + "px)";
         ticking = false;
       });
     }, { passive: true });
+  }
+
+  /* ---------- Testimonial marquee (desktop only) ---------- */
+  // render.js fills the grid, so wait a tick, then duplicate the set: the -50%
+  // keyframe lands exactly on the clone boundary for a seamless loop.
+  if (!reduced && !isMobile) {
+    setTimeout(function () {
+      var grid = document.getElementById("testi-grid");
+      var viewport = grid && grid.closest(".testi-viewport");
+      if (!grid || !viewport || grid.children.length < 3) return;
+      viewport.classList.add("marquee");
+      Array.prototype.slice.call(grid.children).forEach(function (c) {
+        var clone = c.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        grid.appendChild(clone);
+      });
+    }, 600);
+  }
+
+  /* ---------- Chat nudge ---------- */
+  // One gentle invitation a few seconds in — dismissible, never repeats.
+  if (!sessionStorage.getItem("slp_nudge_done")) {
+    setTimeout(function () {
+      if (document.querySelector(".chat-panel.open") || document.querySelector(".chat-nudge")) return;
+      var n = document.createElement("div");
+      n.className = "chat-nudge";
+      n.setAttribute("role", "button");
+      n.tabIndex = 0;
+      var strong = document.createElement("strong");
+      strong.textContent = "Not sure where to start?";
+      var p = document.createTextNode("Tell me what's going on and I'll get you to the right lawyer — it takes about a minute.");
+      var close = document.createElement("button");
+      close.className = "chat-nudge-close";
+      close.setAttribute("aria-label", "Dismiss");
+      close.innerHTML = "&times;";
+      n.append(strong, p, close);
+
+      var dismiss = function () {
+        sessionStorage.setItem("slp_nudge_done", "1");
+        n.remove();
+      };
+      close.addEventListener("click", function (e) { e.stopPropagation(); dismiss(); });
+      var open = function () { dismiss(); window.SLPChat.open(); };
+      n.addEventListener("click", open);
+      n.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+      document.body.appendChild(n);
+      setTimeout(function () { if (document.body.contains(n)) dismiss(); }, 14000);
+    }, 6000);
   }
 })();
