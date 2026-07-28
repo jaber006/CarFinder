@@ -232,6 +232,20 @@
     const sub = el("div", "drawer-sub");
     sub.textContent = lead.matterLabel + " · " + fmtWhen(lead.createdAt) + " · " + lead.source;
     headL.append(h2, sub);
+    // Campaign attribution — what the firm needs to see to judge ad spend.
+    const a = lead.attribution;
+    if (a && (a.utm_campaign || a.utm_term || a.gclid || a.referrer)) {
+      const attr = el("div", "drawer-sub");
+      attr.style.cssText = "margin-top:4px;font-size:12px;color:var(--ink-faint);";
+      const bits = [];
+      if (a.utm_campaign) bits.push("Campaign: " + a.utm_campaign);
+      if (a.utm_term) bits.push("Keyword: " + a.utm_term);
+      if (a.gclid) bits.push("Google Ads click");
+      if (a.device) bits.push(a.device);
+      if (!bits.length && a.referrer) bits.push("Ref: " + a.referrer);
+      attr.textContent = bits.join(" · ");
+      headL.appendChild(attr);
+    }
     const close = el("button", "drawer-close");
     close.innerHTML = "&times;";
     close.addEventListener("click", closeDrawer);
@@ -363,7 +377,7 @@
 
   $("btn-export").addEventListener("click", () => {
     const leads = loadLeads();
-    const cols = ["createdAt", "name", "email", "phone", "matter", "band", "score", "urgentFlags", "otherParty", "booking", "source"];
+    const cols = ["createdAt", "name", "email", "phone", "matter", "band", "score", "urgentFlags", "otherParty", "booking", "source", "campaign", "keyword"];
     const esc = (v) => {
       let s = String(v == null ? "" : v);
       if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // visitor-typed text must never execute as an Excel formula
@@ -382,6 +396,8 @@
         l.otherParty,
         l.booking,
         l.source,
+        l.attribution && l.attribution.utm_campaign,
+        l.attribution && l.attribution.utm_term,
       ].map(esc).join(",")
     );
     const csv = cols.join(",") + "\n" + rows.join("\n");
@@ -419,6 +435,8 @@
     return [
       mk({
         createdAt: ago(0, 2), matterLabel: "Bankruptcy and Insolvency", matterId: "bankruptcy-insolvency",
+        source: "Google Ads",
+        attribution: { utm_source: "google", utm_campaign: "insolvency-nsw", utm_term: "statutory demand lawyer", gclid: "demo", device: "mobile" },
         contact: { name: "Marco Ferraro", phone: "0412 336 108", email: "marco@ferrarotransport.com.au" },
         otherParty: "Apex Fuel Distributors Pty Ltd",
         urgentFlags: ["Statutory demand / bankruptcy notice — 21-day clock", "Formal document received recently — statutory clock running"],
@@ -447,6 +465,8 @@
       }),
       mk({
         createdAt: ago(1, 3), matterLabel: "Debt Recovery", matterId: "debt-recovery",
+        source: "Google Ads",
+        attribution: { utm_source: "google", utm_campaign: "debt-recovery-syd", utm_term: "recover unpaid invoices", gclid: "demo", device: "desktop" },
         contact: { name: "Tony Nguyen", phone: "0401 887 224", email: "tony@nguyenelectrical.com.au" },
         otherParty: "Westfield Fitouts Pty Ltd",
         score: 64, band: "WARM",
@@ -461,6 +481,8 @@
       }),
       mk({
         createdAt: ago(2, 1), matterLabel: "Wills and Probate", matterId: "wills-probate",
+        source: "Google (organic)",
+        attribution: { referrer: "https://www.google.com/", device: "mobile" },
         contact: { name: "Helen Kowalski", phone: "0422 019 883", email: "helen.k1958@outlook.com" },
         score: 58, band: "WARM",
         breakdown: { fit: 30, urgency: 8, value: 13, engagement: 12, urgentFlags: [] },

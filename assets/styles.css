@@ -408,6 +408,58 @@ a { color: var(--green-700); }
   50% { box-shadow: 0 0 0 8px rgba(134, 239, 172, 0); }
 }
 
+/* ---------- Contact form (fallback for non-chatters) ---------- */
+.contact-split { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(36px, 5vw, 80px); align-items: start; }
+.contact-aside h2 { font-size: clamp(28px, 3.4vw, 42px); margin-bottom: 14px; }
+.contact-aside p { color: var(--ink-soft); font-size: 16.5px; margin-bottom: 26px; }
+.contact-direct { display: flex; flex-direction: column; gap: 14px; }
+.contact-direct a {
+  display: flex; align-items: center; gap: 13px; text-decoration: none;
+  color: var(--ink); font-weight: 600; font-size: 16px;
+}
+.contact-direct a span { display: block; }
+.contact-direct a small { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); letter-spacing: 0.02em; }
+.contact-direct .ci {
+  width: 42px; height: 42px; border-radius: 11px; background: var(--green-50); color: var(--green-700);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.contact-direct a:hover .ci { background: var(--green-100); }
+
+.lead-form { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 34px; box-shadow: var(--shadow-md); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 7px; }
+.field input, .field select, .field textarea {
+  width: 100%; font-family: var(--sans); font-size: 16px; padding: 13px 15px;
+  border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper);
+  color: var(--ink); outline: none; transition: border-color 0.2s; resize: vertical;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--green-600); }
+.lead-form .btn { width: 100%; margin-top: 6px; }
+.form-note { font-size: 12px; color: var(--ink-soft); margin-top: 14px; line-height: 1.55; }
+.form-status { margin-top: 14px; font-size: 14px; font-weight: 600; }
+.form-status.ok { color: var(--green-700); }
+.form-status.error { color: var(--red-600); }
+
+/* ---------- Sticky mobile action bar ----------
+   Phone is hidden in the mobile header, so calling must live here.
+   A large share of urgent legal enquiries are calls, not chats. */
+.mobile-bar { display: none; }
+@media (max-width: 640px) {
+  .mobile-bar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 95;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+  }
+  .mobile-bar .btn { width: 100%; padding: 15px 10px; font-size: 14.5px; }
+  .mobile-bar .btn-outline { border-color: rgba(27, 28, 32, 0.3); }
+  body { padding-bottom: 78px; }
+  .chat-launcher { display: none; }
+  .chat-nudge { bottom: 92px; }
+}
+
 /* ---------- Chat nudge ---------- */
 .chat-nudge {
   position: fixed; bottom: 96px; right: 26px; z-index: 89;
@@ -566,6 +618,10 @@ a { color: var(--green-700); }
 
   .footer-grid { grid-template-columns: 1fr; gap: 30px; }
   .footer-grid a { overflow-wrap: anywhere; }
+
+  .contact-split { grid-template-columns: 1fr; gap: 34px; }
+  .lead-form { padding: 24px 20px; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
 
   /* Short-label launcher that always fits the screen */
   .chat-launcher { padding: 15px 22px; font-size: 14px; max-width: calc(100vw - 40px); }

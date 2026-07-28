@@ -104,35 +104,52 @@
   }
 
   /* ---------- Chat nudge ---------- */
-  // One gentle invitation a few seconds in — dismissible, never repeats.
-  if (!sessionStorage.getItem("slp_nudge_done")) {
-    setTimeout(function () {
-      if (document.querySelector(".chat-panel.open") || document.querySelector(".chat-nudge")) return;
-      var n = document.createElement("div");
-      n.className = "chat-nudge";
-      n.setAttribute("role", "button");
-      n.tabIndex = 0;
-      var strong = document.createElement("strong");
-      strong.textContent = "Not sure where to start?";
-      var p = document.createTextNode("Tell me what's going on and I'll get you to the right lawyer — it takes about a minute.");
-      var close = document.createElement("button");
-      close.className = "chat-nudge-close";
-      close.setAttribute("aria-label", "Dismiss");
-      close.innerHTML = "&times;";
-      n.append(strong, p, close);
+  // Reusable so exit-intent (leadgen.js) can raise it with its own wording.
+  window.SLPNudge = function (title, body) {
+    if (sessionStorage.getItem("slp_nudge_done")) return;
+    if (document.querySelector(".chat-panel.open") || document.querySelector(".chat-nudge")) return;
 
-      var dismiss = function () {
-        sessionStorage.setItem("slp_nudge_done", "1");
-        n.remove();
-      };
-      close.addEventListener("click", function (e) { e.stopPropagation(); dismiss(); });
-      var open = function () { dismiss(); window.SLPChat.open(); };
-      n.addEventListener("click", open);
-      n.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
-      });
-      document.body.appendChild(n);
-      setTimeout(function () { if (document.body.contains(n)) dismiss(); }, 14000);
-    }, 6000);
-  }
+    var n = document.createElement("div");
+    n.className = "chat-nudge";
+    n.setAttribute("role", "button");
+    n.tabIndex = 0;
+    var strong = document.createElement("strong");
+    strong.textContent = title;
+    var p = document.createTextNode(body);
+    var close = document.createElement("button");
+    close.className = "chat-nudge-close";
+    close.setAttribute("aria-label", "Dismiss");
+    close.innerHTML = "&times;";
+    n.append(strong, p, close);
+
+    var dismiss = function () {
+      sessionStorage.setItem("slp_nudge_done", "1");
+      n.remove();
+    };
+    close.addEventListener("click", function (e) {
+      e.stopPropagation();
+      dismiss();
+      if (window.SLPLead) window.SLPLead.track("nudge_dismissed");
+    });
+    var open = function () {
+      dismiss();
+      if (window.SLPLead) window.SLPLead.track("chat_opened", { trigger: "nudge" });
+      window.SLPChat.open();
+    };
+    n.addEventListener("click", open);
+    n.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+    document.body.appendChild(n);
+    if (window.SLPLead) window.SLPLead.track("nudge_shown");
+    setTimeout(function () { if (document.body.contains(n)) dismiss(); }, 14000);
+  };
+
+  // One gentle invitation a few seconds in — dismissible, never repeats.
+  setTimeout(function () {
+    window.SLPNudge(
+      "Not sure where to start?",
+      "Tell me what's going on and I'll get you to the right lawyer — it takes about a minute."
+    );
+  }, 6000);
 })();

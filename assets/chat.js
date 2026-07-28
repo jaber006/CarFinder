@@ -408,10 +408,25 @@
     state.breakdown = scored.breakdown;
     const lead = saveLead();
 
+    if (window.SLPLead) {
+      window.SLPLead.track("lead_submitted", {
+        method: "chat",
+        matter: state.matter ? state.matter.id : "unspecified",
+        band: state.band,
+        score: state.score,
+        source: window.SLPLead.sourceLabel(),
+      });
+    }
+
     const first = (state.contact.name || "").split(" ")[0] || "there";
+    // Honest about when a human will actually see it.
+    const afterHours = window.SLPLead && !window.SLPLead.withinBusinessHours();
 
     if (state.callbackRequested) {
       await bot("Thanks " + first + " — you're all set. One of the team will call you back on that number, usually within one business day. If it can't wait, call us now on " + PHONE + ".");
+    } else if (afterHours && state.band === "HOT") {
+      await bot("Thanks " + first + " — you're all set. It's outside office hours right now, but given what you've told me this goes to the top of the pile and the team will see it first thing.");
+      await offerBooking(lead, true);
     } else if (state.band === "HOT") {
       await bot("Thanks " + first + " — you're all set. Given what you've told me, the team will treat this as a priority.");
       await offerBooking(lead, true);
@@ -435,14 +450,17 @@
     const slots = demoSlots(priority).map((s) => ({ label: s, value: s }));
     slots.push({ label: "Email me some options instead", value: "__email__", muted: true });
     const pick = await askChips(slots);
+    if (window.SLPLead) window.SLPLead.track("booking_offered", { priority: !!priority });
     if (pick.value === "__email__") {
       await bot("No problem — the team will email you a few times to choose from.");
       lead.booking = "Requested times by email";
+      if (window.SLPLead) window.SLPLead.track("booking_email_requested");
     } else {
       lead.booking = pick.value;
       // Not "you're booked": the firm must run a conflict check before any
       // clarity call is confirmed, so the chat only ever requests a time.
       await bot("Lovely — I've requested " + pick.value + " for you. The team will confirm by email once they've run a quick internal check, usually the same business day. Talk soon!");
+      if (window.SLPLead) window.SLPLead.track("booking_slot_selected", { slot: pick.value });
     }
     updateLead(lead);
   }
@@ -571,7 +589,10 @@
       band: state.band || (state.outOfScope ? "REFER" : "NURTURE"),
       breakdown: state.breakdown || null,
       booking: state.booking,
-      source: "Landing page chat",
+      // Attribution travels with the lead so ad spend can be judged against
+      // booked calls rather than clicks.
+      source: window.SLPLead ? window.SLPLead.sourceLabel() : "Landing page chat",
+      attribution: window.SLPLead ? window.SLPLead.attribution : null,
       transcript: state.transcript,
     };
     leads.unshift(lead);
